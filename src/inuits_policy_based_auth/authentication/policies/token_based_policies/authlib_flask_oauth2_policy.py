@@ -201,6 +201,7 @@ class JWTValidator(BearerTokenValidator, ABC):
         static_issuer,
         static_public_key,
         allowed_issuers,
+        allowed_client_ids=None,
         **kwargs,
     ):
         super().__init__(**kwargs)
@@ -208,6 +209,7 @@ class JWTValidator(BearerTokenValidator, ABC):
         self.static_issuer = static_issuer
         self.static_public_key = static_public_key
         self.allowed_issuers = allowed_issuers
+        self.allowed_client_ids = allowed_client_ids
         self.jwks_cache = {}
 
     def __decode_token(self, token_string, jwks):
@@ -259,6 +261,10 @@ class JWTValidator(BearerTokenValidator, ABC):
             self.jwks_cache[issuer] = None
             jwks = self.__get_jwks(issuer)
             token = self.__decode_token(token_string, jwks)
+        if token and self.allowed_client_ids:
+            client_id = token.get_client_id()
+            if client_id not in self.allowed_client_ids:
+                raise ValidatorException(f"Client {client_id} not allowed")
         return token
 
     @staticmethod
