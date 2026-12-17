@@ -270,9 +270,12 @@ class JWTValidator(BearerTokenValidator, ABC):
     @staticmethod
     def __get_issuer_from_token_string(token_string):
         # Adding "=="  is necessary for correct base64 padding
-        payload = f'{token_string.split(".")[1]}=='
-        decoded = json.loads(base64.urlsafe_b64decode(payload.encode("utf-8")))
-        return decoded.get("iss")
+        try:
+            payload = f'{token_string.split(".")[1]}=='
+            decoded = json.loads(base64.urlsafe_b64decode(payload.encode("utf-8")))
+            return decoded.get("iss")
+        except (IndexError, ValueError, AttributeError):
+            raise ValidatorException("Malformed token: not a JWT")
 
     @staticmethod
     def __get_jwks_from_issuer(issuer):
