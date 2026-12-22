@@ -55,6 +55,9 @@ class TenantTokenRolesPolicy(BaseAuthenticationPolicy):
             If the authentication fails.
         """
 
+        if user_context.auth_objects.get("api_key"):
+            return user_context
+
         try:
             token = user_context.auth_objects["token"]
         except Exception:

@@ -91,6 +91,9 @@ class AuthlibFlaskOauth2Policy(BaseAuthenticationPolicy):
             If the authentication fails.
         """
 
+        if user_context.auth_objects.get("api_key"):
+            return user_context
+
         try:
             token = self._resource_protector.acquire_token()
             user_context.auth_objects.add_key_value_pair("token", token.claims)
