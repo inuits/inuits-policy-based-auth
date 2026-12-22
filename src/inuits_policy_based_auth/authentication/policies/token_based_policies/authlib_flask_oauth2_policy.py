@@ -266,9 +266,22 @@ class JWTValidator(BearerTokenValidator, ABC):
             token = self.__decode_token(token_string, jwks)
         if token and self.allowed_client_ids:
             client_id = token.get_client_id()
-            if client_id not in self.allowed_client_ids:
+            if not self.__is_allowed_client(client_id):
                 raise ValidatorException(f"Client {client_id} not allowed")
         return token
+
+    def __is_allowed_client(self, client_id):
+        # An entry ending in "*" allows every client id that starts with it.
+        return any(
+            client_id == allowed
+            or (
+                len(allowed) > 1
+                and allowed.endswith("*")
+                and isinstance(client_id, str)
+                and client_id.startswith(allowed[:-1])
+            )
+            for allowed in self.allowed_client_ids
+        )
 
     @staticmethod
     def __get_issuer_from_token_string(token_string):

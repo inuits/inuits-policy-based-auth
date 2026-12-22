@@ -42,3 +42,20 @@ def test_rejects_a_token_from_a_client_that_is_not_allowed():
     token = token_issued_by("other-env-frontend")
     with pytest.raises(ValidatorException):
         validator(["env-frontend", "env-service"]).authenticate_token(token)
+
+
+def test_accepts_a_token_from_a_client_matching_an_allowed_prefix():
+    token = token_issued_by("partner_jan_example.org")
+    assert validator(["env-frontend", "partner_*"]).authenticate_token(token)
+
+
+def test_a_prefix_only_matches_the_start_of_the_client_id():
+    token = token_issued_by("evil_partner_jan")
+    with pytest.raises(ValidatorException):
+        validator(["env-frontend", "partner_*"]).authenticate_token(token)
+
+
+def test_an_asterisk_without_a_prefix_is_not_a_wildcard_for_every_client():
+    token = token_issued_by("any-client")
+    with pytest.raises(ValidatorException):
+        validator(["env-frontend", "*"]).authenticate_token(token)
